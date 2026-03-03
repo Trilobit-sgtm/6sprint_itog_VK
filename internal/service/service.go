@@ -25,18 +25,21 @@ func Convert(data string) (string, error) {
 }
 
 func isMorse(data string) bool {
-	hasSignal := false
-
-	for _, r := range data {
-		switch r {
-		case '.', '-':
-			hasSignal = true
-		case ' ', '\n', '\r', '\t':
-			continue
-		default:
-			return false
-		}
+	hasSignal := strings.ContainsFunc(data, func(r rune) bool {
+		return r == '.' || r == '-'
+	})
+	if !hasSignal {
+		return false
 	}
 
-	return hasSignal
+	hasInvalid := strings.ContainsFunc(data, func(r rune) bool {
+		switch r {
+		case '.', '-', ' ', '\n', '\r', '\t':
+			return false
+		default:
+			return true
+		}
+	})
+
+	return !hasInvalid
 }
